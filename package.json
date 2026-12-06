@@ -1,0 +1,17 @@
+{
+  "name": "@nullpools/zk-research",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile:circuits": "node scripts/compile-circuits.mjs",
+    "setup:proving-keys": "node scripts/setup-proving-keys.mjs",
+    "test:proofs": "node scripts/test-proofs.mjs"
+  },
+  "devDependencies": {
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.7.6"
+  }
+}
