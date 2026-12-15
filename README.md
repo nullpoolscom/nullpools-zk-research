@@ -19,6 +19,7 @@ Requirements: Node.js 20 or newer and pnpm 10.
 ```sh
 pnpm install
 pnpm run compile:circuits
+pnpm run setup:proving-keys
 pnpm run test:proofs
 ```
 

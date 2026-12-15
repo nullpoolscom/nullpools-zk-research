@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  circuits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compile circuits
+        run: pnpm run compile:circuits
+      - name: Cache powers of tau
+        uses: actions/cache@v4
+        with:
+          path: generated-artifacts/powersOfTau28_hez_final_17.ptau
+          key: ptau-hez-final-17
+      # The setup script verifies the downloaded file against a pinned hash.
+      # Local keys are for tests only, never for production use.
+      - name: Generate test proving keys
+        run: pnpm run setup:proving-keys
+      - name: Proof tests
+        run: pnpm run test:proofs
