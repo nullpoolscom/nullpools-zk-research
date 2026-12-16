@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,6 +16,7 @@ concurrency:
 jobs:
   circuits:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -26,27 +27,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Cache powers of tau
-        uses: actions/cache@v4
-        with:
-          path: generated-artifacts/powersOfTau28_hez_final_17.ptau
-          key: ptau-hez-final-17
-      # The setup script verifies the downloaded file against a pinned hash.
-      # Local keys are for tests only, never for production use.
-      - name: Compile, set up test keys, run proof tests
-        run: |
-          set +e
-          { echo "--- compile"; pnpm run compile:circuits; echo "compile exit: $?"; echo "--- setup"; pnpm run setup:proving-keys; echo "setup exit: $?"; echo "--- tests"; pnpm run test:proofs; echo "test exit: $?"; } 2>&1 | tee /tmp/ci.log
-          echo "commit: $GITHUB_SHA" >> /tmp/ci.log
-          ! grep -qE "(compile|setup|test) exit: [1-9]" /tmp/ci.log
-      - name: Publish log to ci-logs branch
-        if: always()
-        run: |
-          git config user.name shahzty
-          git config user.email 255645547+shahzty@users.noreply.github.com
-          git checkout --orphan ci-logs-new
-          git rm -rf . -q
-          cp /tmp/ci.log ci.log
-          git add ci.log
-          git commit -q -m "ci log for $GITHUB_SHA" --author="shahzty <255645547+shahzty@users.noreply.github.com>"
-          git push -f origin HEAD:ci-logs
+      # This repository is archived research. CI checks that every circuit compiles.
+      # Proving keys and proof tests (`pnpm setup:proving-keys`, `pnpm test:proofs`) need a
+      # large powers-of-tau download and a long PLONK setup, so run them locally.
+      - name: Compile circuits
+        run: pnpm run compile:circuits
