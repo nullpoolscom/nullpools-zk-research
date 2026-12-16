@@ -1,0 +1,35 @@
+--- compile
+
+> @nullpools/zk-research@0.1.0 compile:circuits /home/runner/work/nullpools-zk-research/nullpools-zk-research
+> node scripts/compile-circuits.mjs
+
+[32mtemplate instances[0m: 148
+non-linear constraints: 16416
+linear constraints: 25546
+public inputs: 4
+private inputs: 64
+public outputs: 0
+wires: 42008
+labels: 68354
+[32mWritten successfully:[0m generated-artifacts/circuits/NullTokenPackageValidity.r1cs
+[32mWritten successfully:[0m generated-artifacts/circuits/NullTokenPackageValidity.sym
+[32mWritten successfully:[0m generated-artifacts/circuits/NullTokenPackageValidity_js/NullTokenPackageValidity.wasm
+[32mEverything went okay[0m
+[32mtemplate instances[0m: 149
+non-linear constraints: 30124
+linear constraints: 40409
+public inputs: 12
+private inputs: 128
+public outputs: 0
+wires: 70613
+labels: 110436
+[32mWritten successfully:[0m generated-artifacts/circuits/NullTokenUnshield.r1cs
+[32mWritten successfully:[0m generated-artifacts/circuits/NullTokenUnshield.sym
+[32mWritten successfully:[0m generated-artifacts/circuits/NullTokenUnshield_js/NullTokenUnshield.wasm
+[32mEverything went okay[0m
+compile exit: 0
+--- setup
+
+> @nullpools/zk-research@0.1.0 setup:proving-keys /home/runner/work/nullpools-zk-research/nullpools-zk-research
+> node scripts/setup-proving-keys.mjs
+
