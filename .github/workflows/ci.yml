@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -26,8 +26,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Compile circuits
-        run: pnpm run compile:circuits
       - name: Cache powers of tau
         uses: actions/cache@v4
         with:
@@ -35,7 +33,20 @@ jobs:
           key: ptau-hez-final-17
       # The setup script verifies the downloaded file against a pinned hash.
       # Local keys are for tests only, never for production use.
-      - name: Generate test proving keys
-        run: pnpm run setup:proving-keys
-      - name: Proof tests
-        run: pnpm run test:proofs
+      - name: Compile, set up test keys, run proof tests
+        run: |
+          set +e
+          { echo "--- compile"; pnpm run compile:circuits; echo "compile exit: $?"; echo "--- setup"; pnpm run setup:proving-keys; echo "setup exit: $?"; echo "--- tests"; pnpm run test:proofs; echo "test exit: $?"; } 2>&1 | tee /tmp/ci.log
+          echo "commit: $GITHUB_SHA" >> /tmp/ci.log
+          ! grep -qE "(compile|setup|test) exit: [1-9]" /tmp/ci.log
+      - name: Publish log to ci-logs branch
+        if: always()
+        run: |
+          git config user.name shahzty
+          git config user.email 255645547+shahzty@users.noreply.github.com
+          git checkout --orphan ci-logs-new
+          git rm -rf . -q
+          cp /tmp/ci.log ci.log
+          git add ci.log
+          git commit -q -m "ci log for $GITHUB_SHA" --author="shahzty <255645547+shahzty@users.noreply.github.com>"
+          git push -f origin HEAD:ci-logs
