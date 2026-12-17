@@ -4,7 +4,7 @@ Archived Circom experiments related to earlier Nullpools privacy designs.
 
 ## Research context
 
-This repository preserves earlier Circom research alongside the Starknet STRK20 privacy-account architecture. It provides reproducible circuit sources for developers studying the evolution of Nullpools' privacy design.
+This repository preserves earlier Circom research from before Nullpools became post-quantum first. It is not used by the app, the vault or the relayer: accounts are now ML-DSA (FIPS 204) keys checked on-chain, and funds can enter through a direct deposit or the private route. The circuits are kept as reproducible sources for developers studying how the design changed.
 
 ## Contents
 
